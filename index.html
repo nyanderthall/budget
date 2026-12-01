@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>My Budget</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2f6fde">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Budget">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--ink:#1d2330;--muted:#6b7280;--line:#e4e7eb;--accent:#2f6fde;--pos:#12804a;--posbg:#dcf2e5;--neg:#c0362c;--negbg:#fbe2df;--warn:#9a6500;--warnbg:#fbefd6;--zero:#eceff3}
+@media (prefers-color-scheme:dark){:root{--bg:#11141a;--card:#1a1f27;--ink:#e8eaee;--muted:#98a1b0;--line:#2a313c;--accent:#6b9bff;--pos:#5fd08f;--posbg:#173424;--neg:#ff7b70;--negbg:#3b1c1a;--warn:#f0b54a;--warnbg:#3a2c12;--zero:#252b35}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Myanmar Text",sans-serif;background:var(--bg);color:var(--ink);font-size:15px;-webkit-text-size-adjust:100%}
+button,input,select{font:inherit;color:inherit}
+header{position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--line);z-index:5}
+.hwrap{max-width:760px;margin:0 auto;padding:10px 14px;display:flex;align-items:center;gap:10px}
+.hwrap h1{font-size:17px;margin:0;flex:1}
+main{max-width:760px;margin:0 auto;padding:12px 12px 100px}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding:4px 0 calc(4px + env(safe-area-inset-bottom));z-index:5}
+nav.tabs button{flex:1;max-width:150px;background:none;border:0;color:var(--muted);font-size:13px;padding:10px 4px;cursor:pointer}
+nav.tabs button.on{color:var(--accent);font-weight:650}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.muted{color:var(--muted)}.small{font-size:13px}
+.num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.monthnav{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px}
+.monthnav b{min-width:150px;text-align:center;font-size:17px}
+.iconbtn{background:var(--card);border:1px solid var(--line);border-radius:8px;width:38px;height:38px;cursor:pointer;font-size:18px}
+.rta{border-radius:12px;padding:14px;text-align:center;margin-bottom:12px}
+.rta .big{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
+.rta.pos{background:var(--posbg);color:var(--pos)}.rta.neg{background:var(--negbg);color:var(--neg)}.rta.zero{background:var(--zero);color:var(--muted)}
+.grp{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:12px;overflow:hidden}
+.grow{display:grid;grid-template-columns:1fr 92px 84px 96px;gap:6px;align-items:center;padding:8px 10px;border-top:1px solid var(--line)}
+.grow.head{background:var(--zero);border-top:0;font-weight:650;font-size:13px}
+.grow.cols{border-top:0;font-size:11px;color:var(--muted);padding-top:4px;padding-bottom:4px;text-transform:uppercase;letter-spacing:.03em}
+.cname{cursor:pointer;min-width:0}
+.cname span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cname small{display:block;font-size:11px;color:var(--muted)}
+.cname small.need{color:var(--warn)}
+.ain{width:100%;text-align:right;border:1px solid var(--line);background:var(--bg);border-radius:7px;padding:6px;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;border-radius:99px;padding:3px 9px;font-weight:600;font-size:13px;font-variant-numeric:tabular-nums}
+.pill.pos{background:var(--posbg);color:var(--pos)}.pill.neg{background:var(--negbg);color:var(--neg)}.pill.zero{background:var(--zero);color:var(--muted)}
+.linkbtn{background:none;border:0;color:var(--accent);cursor:pointer;padding:8px 10px;font-size:14px}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:9px;padding:9px 14px;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.btn.danger{color:var(--neg);border-color:var(--neg)}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.fab{position:fixed;right:18px;bottom:calc(70px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;border:0;background:var(--accent);color:#fff;font-size:30px;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;z-index:6}
+.list .item{display:flex;gap:10px;align-items:center;padding:10px;border-top:1px solid var(--line);cursor:pointer}
+.list .item:first-child{border-top:0}
+.list .item .grow1{flex:1;min-width:0}
+.list .item .t1{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.datehead{font-size:12px;color:var(--muted);margin:12px 4px 4px;font-weight:600}
+.amt.out{color:var(--ink)}.amt.in{color:var(--pos)}.amt.tr{color:var(--muted)}
+.filters{display:flex;gap:8px;margin-bottom:8px}
+.filters input,.filters select,.sheet input,.sheet select{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:9px;width:100%}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+@media (min-width:640px){.overlay{align-items:center}}
+.sheet{background:var(--card);width:100%;max-width:480px;border-radius:16px 16px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+@media (min-width:640px){.sheet{border-radius:16px}}
+.sheet h3{margin:0 0 12px}
+.sheet label{display:block;margin-bottom:10px;font-size:13px;color:var(--muted)}
+.sheet label input,.sheet label select{margin-top:4px;color:var(--ink);font-size:16px}
+.seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;margin-bottom:12px}
+.seg button{flex:1;border:0;background:none;padding:9px;cursor:pointer}
+.seg button.on{background:var(--accent);color:#fff;font-weight:600}
+.sheet:not([data-type=transfer]) .r-transfer{display:none}
+.sheet:not([data-type=expense]) .r-expense{display:none}
+.sheet[data-type=transfer] .r-payee{display:none}
+.bar{height:8px;border-radius:4px;background:var(--accent);min-width:2px}
+.rrow{display:grid;grid-template-columns:110px 1fr 100px;gap:8px;align-items:center;padding:5px 0;font-size:14px}
+.rrow .lab{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(140px + env(safe-area-inset-bottom));background:#222;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:30;max-width:90vw}
+.warnbox{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:14px}
+.empty{text-align:center;padding:30px 10px;color:var(--muted)}
+@media (max-width:420px){.grow{grid-template-columns:1fr 82px 0 88px;gap:5px}.grow .act{display:none}}
+</style>
+</head>
+<body>
+<header><div class="hwrap"><h1 id="title">Budget</h1><span id="hright" class="small muted"></span></div></header>
+<main id="main"></main>
+<button class="fab" id="fab" title="Add transaction">+</button>
+<nav class="tabs" id="tabs">
+  <button data-v="budget">Budget</button>
+  <button data-v="txns">Transactions</button>
+  <button data-v="accounts">Accounts</button>
+  <button data-v="reports">Reports</button>
+  <button data-v="settings">Settings</button>
+</nav>
+<script>
+(function(){
+"use strict";
+const KEY = 'mybudget.v1';
+let S, view = 'budget', month = ym(new Date()), txFilter = {acc:'', q:''};
+
+/* ---------- helpers ---------- */
+function uid(){ return Math.random().toString(36).slice(2,9) + Date.now().toString(36).slice(-4); }
+function ym(d){ return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0'); }
+function today(){ const d = new Date(); return ym(d) + '-' + String(d.getDate()).padStart(2,'0'); }
+function shiftMonth(m, n){ const [y,mo] = m.split('-').map(Number); return ym(new Date(y, mo-1+n, 1)); }
+function monthLabel(m){ const [y,mo] = m.split('-').map(Number); return new Date(y, mo-1, 1).toLocaleString('en', {month:'long', year:'numeric'}); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function round(n){ const f = Math.pow(10, S.decimals); return Math.round(n * f) / f; }
+function plain(n){ return Number(n || 0).toLocaleString('en', {minimumFractionDigits:S.decimals, maximumFractionDigits:S.decimals}); }
+function fmt(n){ return plain(n) + ' ' + S.currency; }
+function parseAmt(s){ if (s == null) return NaN; s = String(s).replace(/[,\s]/g, ''); if (s === '') return 0; return round(Number(s)); }
+function cls(n){ return n > 0 ? 'pos' : n < 0 ? 'neg' : 'zero'; }
+function $(id){ return document.getElementById(id); }
+function toast(msg){ const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
+
+/* ---------- data ---------- */
+function defaults(){
+  const g = (name, cats) => { const id = uid(); return {group:{id, name}, cats: cats.map(c => ({id:uid(), groupId:id, name:c, target:0, hidden:false}))}; };
+  const parts = [
+    g('Bills', ['Rent', 'Electricity', 'Phone & Internet']),
+    g('Everyday', ['Groceries', 'Eating out', 'Transport', 'Fuel']),
+    g('Personal', ['Health', 'Clothing', 'Fun', 'Gifts']),
+    g('Savings', ['Emergency fund', 'USD savings'])
+  ];
+  return {version:1, currency:'MMK', decimals:0, accounts:[], groups:parts.map(p => p.group), categories:[].concat(...parts.map(p => p.cats)), assigned:{}, txns:[], lastBackup:null};
+}
+function load(){
+  try { const r = localStorage.getItem(KEY); if (r) return Object.assign(defaults(), JSON.parse(r)); } catch(e) {}
+  return defaults();
+}
+function save(){
+  try { localStorage.setItem(KEY, JSON.stringify(S)); }
+  catch(e) { toast('Could not save on this device — export a backup in Settings.'); }
+}
+
+/* ---------- money maths ---------- */
+// Account balance = starting balance + money in - money out (all dates)
+function accBalance(id){
+  const a = S.accounts.find(x => x.id === id); let b = a ? Number(a.start || 0) : 0;
+  for (const t of S.txns){
+    if (t.type === 'income' && t.accountId === id) b += t.amount;
+    else if (t.type === 'expense' && t.accountId === id) b -= t.amount;
+    else if (t.type === 'transfer'){ if (t.accountId === id) b -= t.amount; if (t.toAccountId === id) b += t.amount; }
+  }
+  return round(b);
+}
+function assignedIn(m, c){ return (S.assigned[m] && S.assigned[m][c]) || 0; }
+// Activity = what was spent from the category in this month (negative = spent)
+function activity(c, m){ let a = 0; for (const t of S.txns) if (t.type === 'expense' && t.catId === c && t.date.slice(0,7) === m) a -= t.amount; return round(a); }
+// Available = everything ever assigned up to this month + all activity up to this month (rolls over)
+function available(c, m){
+  let a = 0;
+  for (const k in S.assigned) if (k <= m) a += S.assigned[k][c] || 0;
+  for (const t of S.txns) if (t.type === 'expense' && t.catId === c && t.date.slice(0,7) <= m) a -= t.amount;
+  return round(a);
+}
+// Ready to Assign = starting balances + income received up to this month - everything assigned up to this month
+function readyToAssign(m){
+  let x = 0;
+  for (const a of S.accounts) x += Number(a.start || 0);
+  for (const t of S.txns) if (t.type === 'income' && t.date.slice(0,7) <= m) x += t.amount;
+  for (const k in S.assigned) if (k <= m) for (const c in S.assigned[k]) x -= S.assigned[k][c];
+  return round(x);
+}
+function setAssigned(m, c, v){
+  if (!S.assigned[m]) S.assigned[m] = {};
+  if (v) S.assigned[m][c] = v; else delete S.assigned[m][c];
+  if (!Object.keys(S.assigned[m]).length) delete S.assigned[m];
+}
+function catName(id){ const c = S.categories.find(x => x.id === id); return c ? c.name : 'Uncategorized'; }
+function accName(id){ const a = S.accounts.find(x => x.id === id); return a ? a.name : '(deleted account)'; }
+function visibleCats(gid){ return S.categories.filter(c => c.groupId === gid && !c.hidden); }
+
+/* ---------- modal ---------- */
+function modal(html, type){
+  closeModal();
+  const o = document.createElement('div'); o.className = 'overlay'; o.id = 'overlay';
+  o.innerHTML = '<div class="sheet" id="sheet"' + (type ? ' data-type="' + type + '"' : '') + '>' + html + '</div>';
+  o.addEventListener('click', e => { if (e.target === o) closeModal(); });
+  document.body.appendChild(o);
+  return $('sheet');
+}
+function closeModal(){ const o = $('overlay'); if (o) o.remove(); }
+
+/* ---------- views ---------- */
+function render(){
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === view));
+  $('fab').style.display = (view === 'budget' || view === 'txns' || view === 'accounts') ? '' : 'none';
+  const net = S.accounts.reduce((s, a) => s + accBalance(a.id), 0);
+  $('hright').textContent = S.accounts.length ? 'Total: ' + fmt(net) : '';
+  ({budget:renderBudget, txns:renderTxns, accounts:renderAccounts, reports:renderReports, settings:renderSettings})[view]();
+}
+function go(v){ view = v; window.scrollTo(0,0); render(); }
+
+function backupNag(){
+  if (!S.txns.length) return '';
+  const days = S.lastBackup ? (Date.now() - S.lastBackup) / 864e5 : 999;
+  return days > 14 ? '<div class="warnbox">Your data only lives in this browser. ' + (S.lastBackup ? 'Last backup was ' + Math.floor(days) + ' days ago.' : 'You have never backed up.') + ' <a href="#" id="nagBk">Back up now</a></div>' : '';
+}
+
+function renderBudget(){
+  $('title').textContent = 'Budget';
+  const rta = readyToAssign(month);
+  let overspent = 0, underfunded = 0;
+  let h = backupNag();
+  h += '<div class="monthnav"><button class="iconbtn" id="mPrev">‹</button><b>' + monthLabel(month) + '</b><button class="iconbtn" id="mNext">›</button></div>';
+  h += '<div class="rta ' + cls(rta) + '"><div class="small">Ready to Assign</div><div class="big">' + fmt(rta) + '</div><div class="small">' +
+       (rta > 0 ? 'Give this money a job below.' : rta < 0 ? 'You assigned more than you have. Lower some amounts.' : 'Every kyat has a job.') + '</div></div>';
+  if (!S.accounts.length) h += '<div class="warnbox">Start by adding an account (cash, bank, KBZPay…) with what\'s in it now. <a href="#" id="toAcc">Add account</a></div>';
+  let body = '';
+  for (const g of S.groups){
+    const cats = visibleCats(g.id);
+    let ga = 0, gv = 0;
+    let rows = '';
+    for (const c of cats){
+      const as = assignedIn(month, c.id), ac = activity(c.id, month), av = available(c.id, month);
+      ga += as; gv += av;
+      if (av < 0) overspent++;
+      let sub = '';
+      if (c.target > 0){
+        const need = round(c.target - as);
+        if (need > 0){ underfunded += need; sub = '<small class="need">Target ' + plain(c.target) + ' · needs ' + plain(need) + '</small>'; }
+        else sub = '<small>Target ' + plain(c.target) + ' ✓</small>';
+      }
+      rows += '<div class="grow"><div class="cname" data-cat="' + c.id + '"><span>' + esc(c.name) + '</span>' + sub + '</div>' +
+        '<input class="ain" inputmode="decimal" data-assign="' + c.id + '" value="' + (as ? plain(as) : '') + '" placeholder="0">' +
+        '<div class="num small muted act">' + (ac ? plain(ac) : '–') + '</div>' +
+        '<div class="num"><span class="pill ' + cls(av) + '">' + plain(av) + '</span></div></div>';
+    }
+    body += '<div class="grp"><div class="grow head"><div class="cname" data-group="' + g.id + '"><span>' + esc(g.name) + '</span></div><div class="num">' + plain(ga) + '</div><div class="act"></div><div class="num">' + plain(gv) + '</div></div>' +
+      '<div class="grow cols"><div>Category</div><div class="num">Assigned</div><div class="num act">Spent</div><div class="num">Available</div></div>' +
+      rows + '<button class="linkbtn" data-addcat="' + g.id + '">+ Add category</button></div>';
+  }
+  if (overspent) h += '<div class="warnbox">' + overspent + ' categor' + (overspent > 1 ? 'ies are' : 'y is') + ' overspent (red). Move money into ' + (overspent > 1 ? 'them' : 'it') + ' by raising Assigned.</div>';
+  h += body;
+  h += '<div class="btnrow"><button class="btn" id="addGroup">+ Add group</button><button class="btn" id="copyLast">Copy last month</button>' +
+       (underfunded ? '<button class="btn" id="fillTargets">Assign targets (' + plain(underfunded) + ')</button>' : '') + '</div>';
+  h += '<p class="small muted">Tap a category or group name to rename, set a monthly target, hide or delete it.</p>';
+  $('main').innerHTML = h;
+
+  $('mPrev').onclick = () => { month = shiftMonth(month, -1); render(); };
+  $('mNext').onclick = () => { month = shiftMonth(month, 1); render(); };
+  if ($('toAcc')) $('toAcc').onclick = e => { e.preventDefault(); go('accounts'); };
+  if ($('nagBk')) $('nagBk').onclick = e => { e.preventDefault(); exportJSON(); };
+  document.querySelectorAll('[data-assign]').forEach(inp => {
+    inp.onfocus = () => { inp.value = inp.value.replace(/,/g, ''); inp.select(); };
+    inp.onchange = () => {
+      const v = parseAmt(inp.value);
+      if (isNaN(v)){ toast('Numbers only, please'); render(); return; }
+      setAssigned(month, inp.dataset.assign, v); save(); render();
+    };
+    inp.onkeydown = e => { if (e.key === 'Enter') inp.blur(); };
+  });
+  document.querySelectorAll('[data-cat]').forEach(el => el.onclick = () => catMenu(el.dataset.cat));
+  document.querySelectorAll('[data-group]').forEach(el => el.onclick = () => groupMenu(el.dataset.group));
+  document.querySelectorAll('[data-addcat]').forEach(el => el.onclick = () => {
+    const n = prompt('New category name'); if (!n || !n.trim()) return;
+    S.categories.push({id:uid(), groupId:el.dataset.addcat, name:n.trim(), target:0, hidden:false}); save(); render();
+  });
+  $('addGroup').onclick = () => { const n = prompt('New group name'); if (!n || !n.trim()) return; S.groups.push({id:uid(), name:n.trim()}); save(); render(); };
+  $('copyLast').onclick = () => {
+    const p = shiftMonth(month, -1);
+    if (!S.assigned[p]){ toast('Nothing was assigned in ' + monthLabel(p)); return; }
+    if (S.assigned[month] && !confirm('Replace this month\'s assigned amounts with last month\'s?')) return;
+    S.assigned[month] = Object.assign({}, S.assigned[p]); save(); render(); toast('Copied from ' + monthLabel(p));
+  };
+  if ($('fillTargets')) $('fillTargets').onclick = () => {
+    for (const c of S.categories) if (!c.hidden && c.target > 0){ const as = assignedIn(month, c.id); if (as < c.target) setAssigned(month, c.id, c.target); }
+    save(); render();
+  };
+}
+
+function catMenu(id){
+  const c = S.categories.find(x => x.id === id); if (!c) return;
+  const used = S.txns.some(t => t.catId === id);
+  const gOpts = S.groups.map(g => '<option value="' + g.id + '"' + (g.id === c.groupId ? ' selected' : '') + '>' + esc(g.name) + '</option>').join('');
+  const s = modal('<h3>' + esc(c.name) + '</h3>' +
+    '<label>Name<input id="c_name" value="' + esc(c.name) + '"></label>' +
+    '<label>Monthly target (optional)<input id="c_target" inputmode="decimal" value="' + (c.target ? plain(c.target) : '') + '" placeholder="e.g. 300,000"></label>' +
+    '<label>Group<select id="c_group">' + gOpts + '</select></label>' +
+    '<div class="btnrow"><button class="btn" id="c_up">Move up</button><button class="btn" id="c_hide">Hide</button>' + (used ? '' : '<button class="btn danger" id="c_del">Delete</button>') + '</div>' +
+    (used ? '<p class="small muted">This category has transactions, so it can be hidden but not deleted.</p>' : '') +
+    '<div class="btnrow" style="justify-content:flex-end"><button class="btn" id="c_cancel">Cancel</button><button class="btn primary" id="c_save">Save</button></div>');
+  $('c_cancel').onclick = closeModal;
+  $('c_save').onclick = () => {
+    const t = parseAmt($('c_target').value);
+    if (isNaN(t) || t < 0){ toast('Target must be a positive number'); return; }
+    c.name = $('c_name').value.trim() || c.name; c.target = t; c.groupId = $('c_group').value;
+    save(); closeModal(); render();
+  };
+  $('c_up').onclick = () => {
+    const i = S.categories.indexOf(c);
+    for (let j = i - 1; j >= 0; j--) if (S.categories[j].groupId === c.groupId){ S.categories.splice(i, 1); S.categories.splice(j, 0, c); break; }
+    save(); closeModal(); render();
+  };
+  $('c_hide').onclick = () => {
+    if (available(c.id, month) !== 0 && !confirm('This category still has ' + fmt(available(c.id, month)) + ' available. Hide anyway?')) return;
+    c.hidden = true; save(); closeModal(); render(); toast('Hidden. Unhide it in Settings.');
+  };
+  if ($('c_del')) $('c_del').onclick = () => {
+    if (!confirm('Delete "' + c.name + '"?')) return;
+    S.categories = S.categories.filter(x => x.id !== id);
+    for (const k in S.assigned){ delete S.assigned[k][id]; if (!Object.keys(S.assigned[k]).length) delete S.assigned[k]; }
+    save(); closeModal(); render();
+  };
+}
+function groupMenu(id){
+  const g = S.groups.find(x => x.id === id); if (!g) return;
+  const has = S.categories.some(c => c.groupId === id);
+  modal('<h3>' + esc(g.name) + '</h3><label>Name<input id="g_name" value="' + esc(g.name) + '"></label>' +
+    '<div class="btnrow"><button class="btn" id="g_up">Move up</button>' + (has ? '' : '<button class="btn danger" id="g_del">Delete</button>') + '</div>' +
+    (has ? '<p class="small muted">Move or delete its categories first to delete this group.</p>' : '') +
+    '<div class="btnrow" style="justify-content:flex-end"><button class="btn" id="g_cancel">Cancel</button><button class="btn primary" id="g_save">Save</button></div>');
+  $('g_cancel').onclick = closeModal;
+  $('g_save').onclick = () => { g.name = $('g_name').value.trim() || g.name; save(); closeModal(); render(); };
+  $('g_up').onclick = () => { const i = S.groups.indexOf(g); if (i > 0){ S.groups.splice(i, 1); S.groups.splice(i - 1, 0, g); } save(); closeModal(); render(); };
+  if ($('g_del')) $('g_del').onclick = () => { S.groups = S.groups.filter(x => x.id !== id); save(); closeModal(); render(); };
+}
+
+/* ---------- transactions ---------- */
+function txnForm(t){
+  if (!S.accounts.length){ toast('Add an account first'); go('accounts'); return; }
+  const isNew = !t;
+  t = t || {type:'expense', date:today(), accountId:S.accounts[0].id, toAccountId:(S.accounts[1] || S.accounts[0]).id, catId:'', payee:'', amount:'', memo:''};
+  const accOpts = sel => S.accounts.map(a => '<option value="' + a.id + '"' + (a.id === sel ? ' selected' : '') + '>' + esc(a.name) + '</option>').join('');
+  let catOpts = '';
+  for (const g of S.groups){
+    const cs = S.categories.filter(c => c.groupId === g.id && (!c.hidden || c.id === t.catId));
+    if (cs.length) catOpts += '<optgroup label="' + esc(g.name) + '">' + cs.map(c => '<option value="' + c.id + '"' + (c.id === t.catId ? ' selected' : '') + '>' + esc(c.name) + '</option>').join('') + '</optgroup>';
+  }
+  const payees = [...new Set(S.txns.map(x => x.payee).filter(Boolean))].slice(-200);
+  const s = modal('<h3>' + (isNew ? 'Add' : 'Edit') + ' transaction</h3>' +
+    '<div class="seg" id="ttype"><button data-v="expense">Spent</button><button data-v="income">Received</button><button data-v="transfer">Transfer</button></div>' +
+    '<label>Amount (' + esc(S.currency) + ')<input id="f_amt" inputmode="decimal" value="' + (t.amount === '' ? '' : plain(t.amount)) + '" placeholder="0"></label>' +
+    '<label class="r-expense">Category<select id="f_cat"><option value="">Choose…</option>' + catOpts + '</select></label>' +
+    '<label class="r-payee">Payee / from<input id="f_payee" list="payees" value="' + esc(t.payee || '') + '" placeholder="e.g. City Mart"></label>' +
+    '<datalist id="payees">' + payees.map(p => '<option value="' + esc(p) + '">').join('') + '</datalist>' +
+    '<label><span class="lab-acc">Account</span><select id="f_acc">' + accOpts(t.accountId) + '</select></label>' +
+    '<label class="r-transfer">To account<select id="f_to">' + accOpts(t.toAccountId) + '</select></label>' +
+    '<label>Date<input id="f_date" type="date" value="' + t.date + '"></label>' +
+    '<label>Memo (optional)<input id="f_memo" value="' + esc(t.memo || '') + '"></label>' +
+    '<div class="btnrow">' + (isNew ? '' : '<button class="btn danger" id="f_del">Delete</button>') + '<span style="flex:1"></span><button class="btn" id="f_cancel">Cancel</button><button class="btn primary" id="f_save">Save</button></div>' +
+    '<p class="small muted r-expense">Tip: enter a minus amount (e.g. -5000) for a refund.</p>', t.type);
+  const setType = v => { s.dataset.type = v; s.querySelectorAll('#ttype button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); s.querySelector('.lab-acc').textContent = v === 'transfer' ? 'From account' : 'Account'; };
+  setType(t.type);
+  s.querySelectorAll('#ttype button').forEach(b => b.onclick = () => setType(b.dataset.v));
+  $('f_payee').onchange = () => {
+    if ($('f_cat').value) return;
+    const last = [...S.txns].reverse().find(x => x.payee === $('f_payee').value && x.catId);
+    if (last) $('f_cat').value = last.catId;
+  };
+  $('f_cancel').onclick = closeModal;
+  if (isNew) setTimeout(() => $('f_amt').focus(), 50);
+  $('f_save').onclick = () => {
+    const type = s.dataset.type, amt = parseAmt($('f_amt').value);
+    if (isNaN(amt) || amt === 0){ toast('Enter an amount'); return; }
+    if (type !== 'expense' && amt < 0){ toast('Amount must be positive'); return; }
+    if (type === 'expense' && !$('f_cat').value){ toast('Choose a category'); return; }
+    if (type === 'transfer' && $('f_acc').value === $('f_to').value){ toast('Pick two different accounts'); return; }
+    if (!$('f_date').value){ toast('Pick a date'); return; }
+    const rec = {id:t.id || uid(), type, amount:amt, date:$('f_date').value, accountId:$('f_acc').value,
+      toAccountId: type === 'transfer' ? $('f_to').value : undefined,
+      catId: type === 'expense' ? $('f_cat').value : undefined,
+      payee: type === 'transfer' ? '' : $('f_payee').value.trim(), memo:$('f_memo').value.trim()};
+    if (isNew) S.txns.push(rec); else S.txns[S.txns.findIndex(x => x.id === t.id)] = rec;
+    save(); closeModal(); render(); toast(isNew ? 'Saved' : 'Updated');
+  };
+  if ($('f_del')) $('f_del').onclick = () => { if (!confirm('Delete this transaction?')) return; S.txns = S.txns.filter(x => x.id !== t.id); save(); closeModal(); render(); };
+}
+
+function txnRow(t){
+  let t1, t2, a, c;
+  if (t.type === 'transfer'){ t1 = 'Transfer'; t2 = accName(t.accountId) + ' → ' + accName(t.toAccountId); a = plain(t.amount); c = 'tr'; }
+  else if (t.type === 'income'){ t1 = t.payee || 'Income'; t2 = 'Ready to Assign · ' + accName(t.accountId); a = '+' + plain(t.amount); c = 'in'; }
+  else { t1 = t.payee || catName(t.catId); t2 = catName(t.catId) + ' · ' + accName(t.accountId); a = plain(-t.amount); c = t.amount < 0 ? 'in' : 'out'; }
+  if (t.memo) t2 += ' · ' + t.memo;
+  return '<div class="item" data-tx="' + t.id + '"><div class="grow1"><div class="t1">' + esc(t1) + '</div><div class="small muted t1">' + esc(t2) + '</div></div><div class="num amt ' + c + '">' + a + '</div></div>';
+}
+function renderTxns(){
+  $('title').textContent = 'Transactions';
+  const q = txFilter.q.toLowerCase();
+  const list = S.txns.filter(t => (!txFilter.acc || t.accountId === txFilter.acc || t.toAccountId === txFilter.acc) &&
+    (!q || [t.payee, t.memo, catName(t.catId), String(t.amount)].join(' ').toLowerCase().includes(q)))
+    .sort((a, b) => b.date.localeCompare(a.date));
+  let h = '<div class="filters"><select id="fAcc"><option value="">All accounts</option>' + S.accounts.map(a => '<option value="' + a.id + '"' + (a.id === txFilter.acc ? ' selected' : '') + '>' + esc(a.name) + '</option>').join('') + '</select>' +
+    '<input id="fQ" placeholder="Search" value="' + esc(txFilter.q) + '"></div>';
+  if (!list.length) h += '<div class="empty">No transactions yet. Tap + to add one.</div>';
+  let cur = '', open = false, shown = 0;
+  for (const t of list){
+    if (shown++ >= 500) break;
+    if (t.date !== cur){
+      if (open) h += '</div>';
+      cur = t.date;
+      h += '<div class="datehead">' + new Date(t.date + 'T00:00').toLocaleDateString('en', {weekday:'short', day:'numeric', month:'short', year:'numeric'}) + '</div><div class="card list" style="padding:0">';
+      open = true;
+    }
+    h += txnRow(t);
+  }
+  if (open) h += '</div>';
+  if (list.length > 500) h += '<p class="small muted">Showing the latest 500. Use search to find older ones.</p>';
+  $('main').innerHTML = h;
+  $('fAcc').onchange = () => { txFilter.acc = $('fAcc').value; render(); };
+  $('fQ').oninput = () => { txFilter.q = $('fQ').value; const pos = $('fQ').selectionStart; render(); $('fQ').focus(); $('fQ').setSelectionRange(pos, pos); };
+  document.querySelectorAll('[data-tx]').forEach(el => el.onclick = () => txnForm(S.txns.find(x => x.id === el.dataset.tx)));
+}
+
+/* ---------- accounts ---------- */
+function renderAccounts(){
+  $('title').textContent = 'Accounts';
+  let h = '';
+  if (!S.accounts.length) h += '<div class="empty">Add every place you keep money: cash in hand, bank accounts, KBZPay, WavePay…</div>';
+  else {
+    h += '<div class="card list" style="padding:0">';
+    for (const a of S.accounts){ const b = accBalance(a.id); h += '<div class="item" data-acc="' + a.id + '"><div class="grow1">' + esc(a.name) + '</div><div class="num ' + (b < 0 ? 'amt' : '') + '" style="' + (b < 0 ? 'color:var(--neg)' : '') + '">' + fmt(b) + '</div></div>'; }
+    h += '</div>';
+  }
+  h += '<div class="btnrow"><button class="btn primary" id="addAcc">+ Add account</button></div>';
+  h += '<p class="small muted">Balances should match your real wallet and bank. If they don\'t, add a transaction for the difference.</p>';
+  $('main').innerHTML = h;
+  $('addAcc').onclick = () => accForm();
+  document.querySelectorAll('[data-acc]').forEach(el => el.onclick = () => accForm(S.accounts.find(a => a.id === el.dataset.acc)));
+}
+function accForm(a){
+  const isNew = !a, used = a && S.txns.some(t => t.accountId === a.id || t.toAccountId === a.id);
+  modal('<h3>' + (isNew ? 'Add account' : 'Edit account') + '</h3>' +
+    '<label>Name<input id="a_name" value="' + esc(a ? a.name : '') + '" placeholder="e.g. Cash, KBZ Bank, KBZPay"></label>' +
+    '<label>Starting balance (what\'s in it today)<input id="a_start" inputmode="decimal" value="' + (a && a.start ? plain(a.start) : '') + '" placeholder="0"></label>' +
+    '<p class="small muted">The starting balance goes into Ready to Assign.</p>' +
+    '<div class="btnrow">' + (!isNew && !used ? '<button class="btn danger" id="a_del">Delete</button>' : '') + '<span style="flex:1"></span><button class="btn" id="a_cancel">Cancel</button><button class="btn primary" id="a_save">Save</button></div>' +
+    (used ? '<p class="small muted">Accounts with transactions can\'t be deleted.</p>' : ''));
+  $('a_cancel').onclick = closeModal;
+  $('a_save').onclick = () => {
+    const n = $('a_name').value.trim(), st = parseAmt($('a_start').value);
+    if (!n){ toast('Give it a name'); return; }
+    if (isNaN(st)){ toast('Starting balance must be a number'); return; }
+    if (isNew) S.accounts.push({id:uid(), name:n, start:st}); else { a.name = n; a.start = st; }
+    save(); closeModal(); render();
+  };
+  if ($('a_del')) $('a_del').onclick = () => { if (!confirm('Delete this account?')) return; S.accounts = S.accounts.filter(x => x.id !== a.id); save(); closeModal(); render(); };
+}
+
+/* ---------- reports ---------- */
+function renderReports(){
+  $('title').textContent = 'Reports';
+  let h = '<div class="monthnav"><button class="iconbtn" id="mPrev">‹</button><b>' + monthLabel(month) + '</b><button class="iconbtn" id="mNext">›</button></div>';
+  let inc = 0, out = 0; const by = {};
+  for (const t of S.txns){
+    if (t.date.slice(0,7) !== month) continue;
+    if (t.type === 'income') inc += t.amount;
+    if (t.type === 'expense'){ out += t.amount; by[t.catId] = (by[t.catId] || 0) + t.amount; }
+  }
+  h += '<div class="card"><div class="rrow"><div>Money in</div><div></div><div class="num" style="color:var(--pos)">' + plain(inc) + '</div></div>' +
+       '<div class="rrow"><div>Money out</div><div></div><div class="num">' + plain(out) + '</div></div>' +
+       '<div class="rrow" style="font-weight:650;border-top:1px solid var(--line);padding-top:8px"><div>' + (inc - out >= 0 ? 'Saved' : 'Overspent') + '</div><div></div><div class="num" style="color:' + (inc - out >= 0 ? 'var(--pos)' : 'var(--neg)') + '">' + plain(Math.abs(inc - out)) + '</div></div></div>';
+  const rows = Object.entries(by).filter(e => e[1] > 0).sort((a, b) => b[1] - a[1]);
+  const max = rows.length ? rows[0][1] : 1;
+  h += '<div class="card"><b>Spending by category</b>';
+  if (!rows.length) h += '<p class="muted small">No spending this month.</p>';
+  for (const [c, v] of rows) h += '<div class="rrow"><div class="lab">' + esc(catName(c)) + '</div><div><div class="bar" style="width:' + (v / max * 100) + '%"></div></div><div class="num">' + plain(v) + '</div></div>';
+  h += '</div>';
+  const months = []; for (let i = 5; i >= 0; i--) months.push(shiftMonth(month, -i));
+  const tot = months.map(m => { let s = 0; for (const t of S.txns) if (t.type === 'expense' && t.date.slice(0,7) === m) s += t.amount; return s; });
+  const mx = Math.max(1, ...tot);
+  h += '<div class="card"><b>Spending, last 6 months</b>';
+  months.forEach((m, i) => { h += '<div class="rrow"><div class="lab">' + monthLabel(m) + '</div><div><div class="bar" style="width:' + (Math.max(0, tot[i]) / mx * 100) + '%"></div></div><div class="num">' + plain(tot[i]) + '</div></div>'; });
+  h += '</div>';
+  $('main').innerHTML = h;
+  $('mPrev').onclick = () => { month = shiftMonth(month, -1); render(); };
+  $('mNext').onclick = () => { month = shiftMonth(month, 1); render(); };
+}
+
+/* ---------- settings & backup ---------- */
+function download(name, text, mime){
+  const b = new Blob([text], {type:mime}); const u = URL.createObjectURL(b);
+  const a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 1000);
+}
+function exportJSON(){ S.lastBackup = Date.now(); save(); download('my-budget-backup-' + today() + '.json', JSON.stringify(S, null, 1), 'application/json'); render(); }
+function exportCSV(){
+  const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  const lines = [['Date','Type','Account','To account','Category','Payee','Amount','Memo'].join(',')];
+  for (const t of [...S.txns].sort((a, b) => a.date.localeCompare(b.date)))
+    lines.push([t.date, t.type, accName(t.accountId), t.toAccountId ? accName(t.toAccountId) : '', t.catId ? catName(t.catId) : '', t.payee, t.type === 'expense' ? -t.amount : t.amount, t.memo].map(q).join(','));
+  download('my-budget-transactions-' + today() + '.csv', '﻿' + lines.join('\n'), 'text/csv');
+}
+function renderSettings(){
+  $('title').textContent = 'Settings';
+  const hidden = S.categories.filter(c => c.hidden);
+  let h = '<div class="card"><b>Backup</b><p class="small muted">Everything is stored only in this browser on this device. If you clear browser data, it\'s gone, so back up regularly and keep the file somewhere safe. ' +
+    (S.lastBackup ? 'Last backup: ' + new Date(S.lastBackup).toLocaleString() : 'No backup yet.') + '</p>' +
+    '<div class="btnrow"><button class="btn primary" id="bk">Download backup</button><button class="btn" id="rs">Restore from backup</button><button class="btn" id="csv">Export CSV (Excel/Sheets)</button></div>' +
+    '<input type="file" id="file" accept=".json,application/json" style="display:none"></div>';
+  h += '<div class="card"><b>Currency</b><div class="btnrow"><input id="cur" value="' + esc(S.currency) + '" style="width:110px;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--bg)">' +
+    '<select id="dec" style="border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--bg)"><option value="0"' + (S.decimals === 0 ? ' selected' : '') + '>No decimals (MMK)</option><option value="2"' + (S.decimals === 2 ? ' selected' : '') + '>2 decimals (USD, THB)</option></select>' +
+    '<button class="btn" id="curSave">Save</button></div><p class="small muted">This only changes the label. It doesn\'t convert amounts.</p></div>';
+  h += '<div class="card"><b>Hidden categories</b>' + (hidden.length ? hidden.map(c => '<div class="rrow"><div class="lab">' + esc(c.name) + '</div><div></div><button class="linkbtn" data-unhide="' + c.id + '">Unhide</button></div>').join('') : '<p class="small muted">None.</p>') + '</div>';
+  h += '<div class="card"><b>How it works</b><p class="small muted">1. Add your accounts with what\'s in them today. That money appears as <b>Ready to Assign</b>.<br>2. On the Budget tab, type amounts into <b>Assigned</b> until Ready to Assign reaches 0. Every kyat gets a job.<br>3. Log spending with +. It comes out of that category\'s <b>Available</b>.<br>4. When you get paid, add it as <b>Received</b> and assign it.<br>5. Overspent a category? Raise its Assigned and lower another. Leftover money rolls into next month.</p></div>';
+  h += '<div class="card"><b>Danger zone</b><div class="btnrow"><button class="btn danger" id="wipe">Erase all data</button></div></div>';
+  $('main').innerHTML = h;
+  $('bk').onclick = exportJSON;
+  $('csv').onclick = exportCSV;
+  $('rs').onclick = () => $('file').click();
+  $('file').onchange = e => {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const d = JSON.parse(r.result);
+        if (!d || !Array.isArray(d.txns) || !Array.isArray(d.accounts)) throw 0;
+        if (!confirm('Replace everything on this device with this backup?')) return;
+        S = Object.assign(defaults(), d); save(); render(); toast('Backup restored');
+      } catch(err) { toast('That file isn\'t a valid backup'); }
+    };
+    r.readAsText(f);
+  };
+  $('curSave').onclick = () => { S.currency = $('cur').value.trim() || 'MMK'; S.decimals = Number($('dec').value); save(); render(); toast('Saved'); };
+  document.querySelectorAll('[data-unhide]').forEach(b => b.onclick = () => { const c = S.categories.find(x => x.id === b.dataset.unhide); c.hidden = false; save(); render(); });
+  $('wipe').onclick = () => { if (!confirm('Erase ALL accounts, transactions and budgets on this device?')) return; if (!confirm('Really? This can\'t be undone unless you have a backup.')) return; S = defaults(); save(); render(); };
+}
+
+/* ---------- start ---------- */
+S = load();
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => go(b.dataset.v));
+$('fab').onclick = () => txnForm();
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+render();
+if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0){
+  navigator.serviceWorker.register('sw.js').catch(function(){});
+}
+})();
+</script>
+</body>
+</html>
